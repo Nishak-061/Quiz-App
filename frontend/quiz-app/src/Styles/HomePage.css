@@ -8,6 +8,7 @@ body {
 
 .quiz-homepage {
   background: linear-gradient(135deg, #2a65b1 60%, rgb(234, 0, 255));
+  background: linear-gradient(135deg, #ddffe7 60%, cyan);
   /* height: 100vh;   */ 
   /* changes made to adapt screen size */
   min-height:100vh;

@@ -35,6 +35,7 @@ const Dashboard = () => {
   });
   const [userName, setUserName] = useState("");
   const [latestQuizzes, setLatestQuizzes] = useState([]);
+  const [loading, setLoading] = useState(true)
 
   const navigate = useNavigate();
 
@@ -54,25 +55,51 @@ const Dashboard = () => {
     }
   }, [location.state]);
 
+
   useEffect(() => {
-    const fetchQuizCounts = async () => {
-      try {
-        const res = await axios.get(
-          "https://quiz-app-backend-m5sm.onrender.com/api/quizzes/quiz-counts"
-        );
-        setQuizCounts(res.data);
-      } catch (error) {
-        console.log("Failed to fetch quiz counts:", error);
-      }
-    };
-    fetchQuizCounts();
-  }, []);
+  const fetchQuizCounts = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.get(
+        "https://quiz-app-backend-m5sm.onrender.com/api/quizzes/quiz-counts",
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setQuizCounts(res.data);
+    } catch (error) {
+      console.log("Failed to fetch quiz counts:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchQuizCounts();
+}, []);
+
+  // useEffect(() => {
+  //   const fetchQuizCounts = async () => {
+  //     try {
+  //       const storedUser = JSON.parse(localStorage.getItem("user"));
+  //       const userId = storedUser?._id;
+
+  //       const res = await axios.get(
+  //         `https://quiz-app-backend-m5sm.onrender.com/api/quizzes/quiz-counts?userId=${userId}`
+  //       );
+  //       setQuizCounts(res.data);
+  //     } catch (error) {
+  //       console.log("Failed to fetch quiz counts for userId:", error);
+  //     } finally {
+  //       setLoading(false)
+  //     }
+  //   };
+  //   fetchQuizCounts();
+  // }, []);
 
   useEffect(() => {
     const fetchLatestQuizzes = async () => {
       try {
+        const token = localStorage.getItem("token");
         const res = await axios.get(
-          "https://quiz-app-backend-m5sm.onrender.com/api/quizzes/all-quizzes"
+          "https://quiz-app-backend-m5sm.onrender.com/api/quizzes/all-quizzes", 
+           { headers: { Authorization: `Bearer ${token}` } }
         );
         const sortedQuizzes = res.data
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -105,7 +132,11 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="dashboard-container">
+    <div>
+      {loading ? (
+        <p>Loading...</p>
+      ) : (
+ <div className="dashboard-container">
       <div className="dashboard-sidebar-container">
         <div className="dashboard-heading-container">
           <IoBookSharp className="dashboard-heading-icon" />
@@ -265,15 +296,15 @@ const Dashboard = () => {
                 <div className="dashboard-pie-chart-container">
                   <Pie
                     data={{
-                      labels: ["Total Quizzes", "Poll Quizzes", "Q&A Quizzes"],
+                      labels: [ "Poll Quizzes", "Q&A Quizzes"],
                       datasets: [
                         {
                           data: [
-                            quizCounts.total,
+                            
                             quizCounts.pollCount,
                             quizCounts.qandaCount,
                           ],
-                          backgroundColor: ["green", "peachpuff", "lavender"],
+                          backgroundColor: ["peachpuff", "lavender"],
                           borderWidth: 1,
                         },
                       ],
@@ -302,6 +333,9 @@ const Dashboard = () => {
         <CreateQuiz closeModel={() => setIsCreateQuizOpen(false)} />
       )}
     </div>
+      )}
+    </div>
+   
   );
 };
 

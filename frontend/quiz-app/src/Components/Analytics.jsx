@@ -25,8 +25,10 @@ const Analytics = () => {
   useEffect(() => {
     const fetchQuizzes = async () => {
       try {
+        const token = localStorage.getItem("token");
         const response = await axios.get(
-          "https://quiz-app-backend-m5sm.onrender.com/api/quizzes/all-quizzes"
+          "https://quiz-app-backend-m5sm.onrender.com/api/quizzes/all-quizzes", 
+          { headers: { Authorization: `Bearer ${token}` } }
         );
         console.log("Fetched quizzes:", response.data);
         setQuizzes(response.data);
@@ -89,7 +91,10 @@ const Analytics = () => {
 
   const confirmDelete = async () => {
     try {
-      await axios.delete(`https://quiz-app-backend-m5sm.onrender.com/api/quizzes/${quizToDelete}`);
+      const token = localStorage.getItem("token");
+      await axios.delete(`https://quiz-app-backend-m5sm.onrender.com/api/quizzes/${quizToDelete}`, 
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
       setQuizzes((prev) => prev.filter((quiz) => quiz._id !== quizToDelete));
       toast.success("Quiz deleted successfully!");
     } catch (error) {

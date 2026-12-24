@@ -13,12 +13,14 @@ const CreateQuiz = ({ closeModel }) => {
   const handleContinue = async () => {
     if (quizName && quizType) {
       try {
+        const token = localStorage.getItem("token");
         const response = await axios.post(
           "https://quiz-app-backend-m5sm.onrender.com/api/quiz/create",
           {
             name: quizName,
             type: quizType,
-          }
+          }, 
+          { headers: { Authorization: `Bearer ${token}` } }
         );
         const createdQuizId = response.data.quiz._id;
         setQuizId(createdQuizId);
