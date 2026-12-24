@@ -2,13 +2,14 @@ import express from "express";
 import Quiz from "../models/Quiz.js";
 import QandAQuiz from "../models/QandAQuiz.js";
 import PollQuiz from "../models/PollQuiz.js";
+import { protect } from "../middlewares/authMiddlewares.js";
 
 const router = express.Router();
 
 // Fetching all quizzes in the get
-router.get("/all-quizzes", async (req, res) => {
+router.get("/all-quizzes", protect, async (req, res) => {
   try {
-    const quizzes = await Quiz.find();
+    const quizzes = await Quiz.find({ createdBy: req.user._id });
 
     //fetch the quiz related Q&A or Poll quiz data
     const enrichedQuizzes = await Promise.all(
@@ -45,11 +46,13 @@ router.get("/all-quizzes", async (req, res) => {
 });
 
 //Here fetching the Quiz Counts of Q&A or Poll
-router.get("/quiz-counts", async (req, res) => {
+router.get("/quiz-counts", protect, async (req, res) => {
+  const userId = req.user._id; 
+  if(!userId) return res.status(400).json({message: "User ID is require"})
   try {
-    const total = await Quiz.countDocuments();
-    const qandaCount = await Quiz.countDocuments({ type: "Q&A" });
-    const pollCount = await Quiz.countDocuments({ type: "Poll" });
+    const total = await Quiz.countDocuments({createdBy: userId});
+    const qandaCount = await Quiz.countDocuments({ type: "Q&A", createdBy: userId });
+    const pollCount = await Quiz.countDocuments({ type: "Poll", createdBy: userId });
 
     const startOfMonth = new Date(
       new Date().getFullYear(),
@@ -57,16 +60,19 @@ router.get("/quiz-counts", async (req, res) => {
       1
     );
     const totalThisMonth = await Quiz.countDocuments({
+      createdBy: userId,
       createdAt: { $gte: startOfMonth },
     });
 
     const qandaThisMonth = await Quiz.countDocuments({
       type: "Q&A",
+      createdBy: userId,
       createdAt: { $gte: startOfMonth },
     });
 
     const pollThisMonth = await Quiz.countDocuments({
       type: "Poll",
+      createdBy: userId,
       createdAt: { $gte: startOfMonth },
     });
 
@@ -85,10 +91,10 @@ router.get("/quiz-counts", async (req, res) => {
 });
 
 // Delete a quiz
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", protect, async (req, res) => {
   const quizId = req.params.id;
   try {
-    const quiz = await Quiz.findById(quizId);
+    const quiz = await Quiz.findOne({ _id: quizId, createdBy: req.user._id });
     if (!quiz) return res.status(404).json({ message: "Quiz not found" });
 
     // Here it deletes the Q&A or Poll quiz data
