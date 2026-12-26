@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 import "../Styles/LoginPage.css";
 import { IoClose } from "react-icons/io5";
 import axios from "axios";
-import ForgotPassword from "./ForgotPassword";
+// import ForgotPassword from "./ForgotPassword";
 
 const LoginPage = ({ closeModal, openRegister }) => {
   const [user, setUser] = useState({ email: "", password: "" });
-  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  // const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
 
@@ -59,7 +59,7 @@ const LoginPage = ({ closeModal, openRegister }) => {
             onChange={handleChange}
           />
         </div>
-        <p
+        {/* <p
           className="quiz-forgot-password"
           onClick={() => setShowForgotPassword(true)}
         >
@@ -67,7 +67,7 @@ const LoginPage = ({ closeModal, openRegister }) => {
         </p>
         {showForgotPassword && (
           <ForgotPassword closeModal={() => setShowForgotPassword(false)} />
-        )}
+        )} */}
         {message && <p className="quiz-login-error-message">{message}</p>}
         <button className="quiz-signin-btn" onClick={handleLogin}>
           Sign in

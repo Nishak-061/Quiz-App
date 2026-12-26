@@ -61,20 +61,20 @@ export const loginUser = async (req, res) => {
 };
 
 //Forgot Password
-export const forgotPassword = async (req, res) => {
-  try {
-    const {email, newPassword} = req.body;
-    const user = await User.findOne({email});
-    if(!user) {
-      return res.status(400).json({ message: "User not found with this email"});
-    }
+// export const forgotPassword = async (req, res) => {
+//   try {
+//     const {email, newPassword} = req.body;
+//     const user = await User.findOne({email});
+//     if(!user) {
+//       return res.status(400).json({ message: "User not found with this email"});
+//     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-    user.password = hashedPassword;
-    await user.save();
+//     const hashedPassword = await bcrypt.hash(newPassword, 10);
+//     user.password = hashedPassword;
+//     await user.save();
 
-    res.status(200).json({message: "Password reset successful"});
-  } catch (error) {
-    res.status(500).json({message: "Server Error", error});
-  }
-};
+//     res.status(200).json({message: "Password reset successful"});
+//   } catch (error) {
+//     res.status(500).json({message: "Server Error", error});
+//   }
+// };

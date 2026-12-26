@@ -15,7 +15,7 @@ import ScoreQandA from './Components/ScoreQandA';
 import QandAQuestionAnalysis from "./Components/QandAQuestionAnalysis"
 import PollQuestionAnalysis from './Components/PollQuestionAnalysis';
 import DeleteQuiz from './Components/DeleteQuiz';
-import ForgotPassword from './Components/ForgotPassword';
+// import ForgotPassword from './Components/ForgotPassword';
 import PageNotFound from './Components/PageNotFound';
 import Swal from 'sweetalert2';
 
@@ -45,7 +45,7 @@ function App() {
       <Route path='/' element={<HomePage />}/>
       <Route path='/login' element={<LoginPage />}/>
       <Route path='/register' element={<RegisterPage />}/>
-      <Route path='/forgot-password' element={<ForgotPassword />}/>
+      {/* <Route path='/forgot-password' element={<ForgotPassword />}/> */}
 
 
       <Route path='/dashboard' element={
