@@ -2,12 +2,19 @@ import express from "express";
 import PollQuiz from "../models/PollQuiz.js";
 import Quiz from "../models/Quiz.js";
 import PollResponse from "../models/PollResponse.js";
+import { protect } from "../middlewares/authMiddlewares.js";
 
 const router = express.Router();
 
 // Create a new Poll Quiz
-router.post("/create", async (req, res) => {
+router.post("/create", protect, async (req, res) => {
   try {
+     const owned = await Quiz.findOne({
+      _id: req.body.quizId,
+      createdBy: req.user._id,
+    });
+    if (!owned) return res.status(403).json({ message: "Not allowed" });
+
     const { questions, optionType, quizId, quizLink } = req.body;
     console.log(questions, optionType);
     const newPoll = new PollQuiz({
@@ -44,10 +51,13 @@ router.get("/get-quiz/:quizLink", async (req, res) => {
 });
 
 // PUT for edit Poll Quiz
-router.put("/edit/:id", async (req, res) => {
+router.put("/edit/:id", protect, async (req, res) => {
   try {
     const { id } = req.params;
     console.log("Received ID:", id);
+    const owned = await Quiz.findOne({ _id: id, createdBy: req.user._id });
+    if (!owned) return res.status(403).json({ message: "Not allowed" });
+    
     const { questions, optionType } = req.body;
     console.log("Request Body:", req.body);
 
@@ -75,12 +85,13 @@ router.put("/edit/:id", async (req, res) => {
 });
 
 // Get analysis for a specific Poll Quiz by ID
-router.get("/analysis/:quizId", async (req, res) => {
+router.get("/analysis/:quizId", protect, async (req, res) => {
   try {
     const { quizId } = req.params;
 
     // First here it will find the quiz from main Quiz collection to get the link
-    const mainQuiz = await Quiz.findById(quizId);
+    const mainQuiz = await Quiz.findOne({ _id: quizId, createdBy: req.user._id });
+    // const mainQuiz = await Quiz.findById(quizId);
     if (!mainQuiz)
       return res
         .status(404)

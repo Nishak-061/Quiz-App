@@ -11,8 +11,10 @@ const PollQuestionAnalysis = ({ quizId }) => {
   useEffect(() => {
     const fetchQuizDetails = async () => {
       try {
+        const token = localStorage.getItem("token");
         const response = await axios.get(
-          `https://quiz-app-backend-m5sm.onrender.com/api/pollQuiz/analysis/${quizId}`
+          `https://quiz-app-backend-m5sm.onrender.com/api/pollQuiz/analysis/${quizId}`, 
+          { headers: { Authorization: `Bearer ${token}` } }
         );
         console.log("quizId:", quizId);
         console.log("response data:", response.data);

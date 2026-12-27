@@ -146,6 +146,7 @@ const QandA = ({ closeModel, quizName, quizId, existingData }) => {
 
   const handleSubmit = async () => {
     try {
+      const token = localStorage.getItem("token")
       const finalQuestions = questions[selectedType].map((q, idx) => ({
         question: q.question,
         options: q.options
@@ -192,14 +193,16 @@ const QandA = ({ closeModel, quizName, quizId, existingData }) => {
         console.log("Updating quiz with ID:", existingData._id);
         await axios.put(
           `https://quiz-app-backend-m5sm.onrender.com/api/qanda/edit/${existingData._id}`,
-          payload
+          payload, 
+          { headers: { Authorization: `Bearer ${token}` } }
         );
 
         toast.success("Q&A Quiz updated successfully");
       } else {
         const response = await axios.post(
           "https://quiz-app-backend-m5sm.onrender.com/api/qanda/create",
-          payload
+          payload, 
+          { headers: { Authorization: `Bearer ${token}` } }
         );
 
         toast.success("Q&A Quiz created successfully");

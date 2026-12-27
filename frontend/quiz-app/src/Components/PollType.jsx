@@ -147,6 +147,7 @@ const PollType = ({ closeModel, quizId, existingData }) => {
 
   const saveQuiz = async () => {
     try {
+      const token = localStorage.getItem("token");
       const formattedQuestions = questions[selectedType].map((q) => ({
         question: q.question,
         options: q.options
@@ -194,13 +195,15 @@ const PollType = ({ closeModel, quizId, existingData }) => {
         console.log("Updating quiz with ID", existingData._id);
         await axios.put(
           `https://quiz-app-backend-m5sm.onrender.com/api/pollQuiz/edit/${existingData._id}`,
-          payload
+          payload, 
+          { headers: { Authorization: `Bearer ${token}`}}
         );
         toast.success("Poll Quiz updated successfully");
       } else {
         const res = await axios.post(
           "https://quiz-app-backend-m5sm.onrender.com/api/pollQuiz/create",
-          payload
+          payload, 
+          { headers: { Authorization: `Bearer ${token}` } }
         );
         toast.success("Poll Quiz saved successfully");
         console.log(res.data);

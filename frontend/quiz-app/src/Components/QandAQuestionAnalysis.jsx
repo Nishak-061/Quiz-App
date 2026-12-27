@@ -9,8 +9,10 @@ const QandAQuestionAnalysis = ({ quizId }) => {
   useEffect(() => {
     const fetchQuizDetails = async () => {
       try {
+        const token = localStorage.getItem("token");
         const response = await axios.get(
-          `https://quiz-app-backend-m5sm.onrender.com/api/qanda/analysis/${quizId}`
+          `https://quiz-app-backend-m5sm.onrender.com/api/qanda/analysis/${quizId}`, 
+          { headers: { Authorization: `Bearer ${token}` } }
         );
         setQuizData(response.data);
       } catch (error) {

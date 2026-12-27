@@ -2,12 +2,19 @@ import express from "express";
 import QandAQuiz from "../models/QandAQuiz.js";
 import Quiz from "../models/Quiz.js";
 import QandAResponse from "../models/QandAResponse.js";
+import { protect } from "../middlewares/authMiddlewares.js";
 
 const router = express.Router();
 
 //Create new QandA Quiz
-router.post("/create", async (req, res) => {
+router.post("/create",protect, async (req, res) => {
   try {
+     const owned = await Quiz.findOne({
+      _id: req.body.quizId,
+      createdBy: req.user._id,
+    });
+    if (!owned) return res.status(403).json({ message: "Not allowed" });
+
     const { questions, optionType, link, quizId } = req.body;
 
     if (!questions || !optionType) {
@@ -47,10 +54,13 @@ router.get("/get-quiz/:link", async (req, res) => {
 });
 
 // PUT - Edit Q&A Quiz
-router.put("/edit/:id", async (req, res) => {
+router.put("/edit/:id", protect, async (req, res) => {
   try {
     const { id } = req.params;
     console.log("Received ID:", id);
+    const owned = await Quiz.findOne({ _id: id, createdBy: req.user._id });
+    if (!owned) return res.status(403).json({ message: "Not allowed" });
+
     const { questions, optionType } = req.body;
     console.log("Request Body:", req.body);
 
@@ -83,10 +93,11 @@ router.put("/edit/:id", async (req, res) => {
   }
 });
 
-router.get("/analysis/:quizId", async (req, res) => {
+router.get("/analysis/:quizId", protect, async (req, res) => {
   const { quizId } = req.params;
   try {
-    const quizMeta = await Quiz.findById(quizId);
+    const quizMeta = await Quiz.findOne({ _id: quizId, createdBy: req.user._id });
+    // const quizMeta = await Quiz.findById(quizId);
 
     if (!quizMeta) return res.status(404).json({ message: "Quiz not found" });
 
