@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { IoClose } from "react-icons/io5";
 import axios from "axios";
 import "../Styles/RegisterPage.css";
@@ -12,6 +13,8 @@ const RegisterPage = ({ closeModal, openLogin }) => {
   });
 
   const [message, setMessage] = useState("");
+
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setUser({ ...user, [e.target.name]: e.target.value });
@@ -27,9 +30,11 @@ const RegisterPage = ({ closeModal, openLogin }) => {
         "https://quiz-app-backend-m5sm.onrender.com/api/auth/register",
         user
       );
-      setMessage(response.data.message);
+      // setMessage(response.data.message);
+      localStorage.setItem("user", JSON.stringify(response.data.user));
       localStorage.setItem("token", response.data.token);
       closeModal();
+      navigate("/dashboard");
     } catch (error) {
       setMessage(error.response?.data?.message || "Registration failed");
     }
