@@ -13,7 +13,15 @@ const QandAQuizInterface = () => {
   const [intervalId, setIntervalId] = useState(null);
   const [selectedOptions, setSelectedOptions] = useState({});
 
+   const [alreadyAttempted] = useState(
+    () => localStorage.getItem(`attempted-${quizLink}`) === "true"
+  );
+
   useEffect(() => {
+    if (alreadyAttempted) {
+      setLoading(false); 
+      return
+    }
     const fetchQuiz = async () => {
       try {
         const response = await axios.get(
@@ -113,11 +121,23 @@ const QandAQuizInterface = () => {
       console.error("Failed to save response", err);
     }
 
+    localStorage.setItem(`attempted-${quizLink}`, "true")
+
     const score = answers.filter((a) => a.isCorrect).length;
     navigate("/score-qanda", {
       state: { score, total: quizData.questions.length },
+      replace: true,
     });
   };
+
+    if (alreadyAttempted) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "100px", fontFamily: "Poppins, sans-serif" }}>
+        <h2>You have already attempted this quiz.</h2>
+        <p>Each student can attempt a quiz only once.</p>
+      </div>
+    );
+  }
 
   if (loading) return <p>Loading...</p>;
   if (!quizData) return <p>Quiz not found!</p>;

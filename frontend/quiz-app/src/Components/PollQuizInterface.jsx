@@ -12,7 +12,17 @@ const PollQuizInterface = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [responses, setResponses] = useState([]);
 
+
+   const [alreadyAttempted] = useState(
+    () => localStorage.getItem(`attempted-${quizLink}`) === "true"
+  );
+
   useEffect(() => {
+     if (alreadyAttempted) {
+      setLoading(false);
+      return;
+    }
+
     console.log("Fetching quiz data for:", quizLink);
     const fetchPollData = async () => {
       try {
@@ -56,12 +66,23 @@ console.log("Fetch poll data:", response.data);
           answers: updatedResponses,
         });
 
-        navigate("/thanks-poll");
+        localStorage.setItem(`attempted-${quizLink}`, "true");
+        navigate("/thanks-poll", { replace: true });
       } catch (error) {
         console.log("Failed to submit response:", error);
       }
     }
   };
+
+
+   if (alreadyAttempted) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "100px", fontFamily: "Poppins, sans-serif" }}>
+        <h2>You have already responded to this poll.</h2>
+        <p>Thank you for participating.</p>
+      </div>
+    );
+  }
 
   if (loading) {
     return <div>Loading...</div>;
