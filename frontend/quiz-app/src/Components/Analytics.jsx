@@ -106,13 +106,55 @@ const Analytics = () => {
     }
   };
 
+  // const handleEditQuiz = async (quiz) => {
+  //   try {
+  //     if (quiz.type === "Q&A") {
+  //       const linkParts = quiz.link.split("/");
+  //       const uniqueLink = linkParts[linkParts.length - 1];
+  //       const response = await axios.get(
+  //         `https://quiz-app-backend-m5sm.onrender.com/api/qanda/get-quiz/${uniqueLink}`
+  //       );
+  //       const quizData = response.data.quiz;
+
+  //       setSelectedQuiz({
+  //         ...quizData,
+  //         name: quiz.name,
+  //         _id: quiz._id,
+  //       });
+  //       setQuizType("Q&A");
+  //       setIsModalOpen(true);
+  //     } else if (quiz.type === "Poll") {
+  //       console.log("Editing Poll quiz", quiz);
+  //       const linkParts = quiz.link.split("/");
+  //       const uniqueLink = linkParts[linkParts.length - 1];
+  //       const response = await axios.get(
+  //         `https://quiz-app-backend-m5sm.onrender.com/api/pollQuiz/get-quiz/${uniqueLink}`
+  //       );
+  //       console.log("Setting modal open for Poll", response.data.quiz);
+  //       setSelectedQuiz({
+  //         ...response.data,
+  //         name: quiz.name,
+  //         _id: quiz._id,
+  //       });
+  //       setQuizType("Poll");
+  //       setIsModalOpen(true);
+  //     } else {
+  //       toast.error("Unknown Quiz Type");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching quiz data:", error);
+  //     toast.error("Failed to fetch quiz data. Please try again");
+  //   }
+  // };
+
   const handleEditQuiz = async (quiz) => {
     try {
       if (quiz.type === "Q&A") {
-        const linkParts = quiz.link.split("/");
-        const uniqueLink = linkParts[linkParts.length - 1];
+        // CHANGED: the teacher's edit screen now uses the protected route
+        const token = localStorage.getItem("token");
         const response = await axios.get(
-          `https://quiz-app-backend-m5sm.onrender.com/api/qanda/get-quiz/${uniqueLink}`
+          `https://quiz-app-backend-m5sm.onrender.com/api/qanda/owner-quiz/${quiz._id}`,
+          { headers: { Authorization: `Bearer ${token}` } }
         );
         const quizData = response.data.quiz;
 
@@ -146,6 +188,7 @@ const Analytics = () => {
       toast.error("Failed to fetch quiz data. Please try again");
     }
   };
+
 
   const closeModal = () => {
     setIsModalOpen(false);

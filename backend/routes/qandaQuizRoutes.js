@@ -36,8 +36,6 @@ router.post("/create",protect, async (req, res) => {
   }
 });
 
-export default router;
-
 // Fetch Q&A quiz by link
 router.get("/get-quiz/:link", async (req, res) => {
   try {
@@ -47,6 +45,31 @@ router.get("/get-quiz/:link", async (req, res) => {
     if (!quiz) {
       return res.status(404).json({ message: "Quiz not found" });
     }
+
+    const safeQuiz = quiz.toObject();
+
+    safeQuiz.questions = safeQuiz.questions.map(
+      ({ correctAnswer, ...rest }) => rest
+    );
+
+    res.status(200).json({ quiz: safeQuiz });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+
+// Fetch full Q&A quiz for its owner (teacher edit screen) - includes correct answers
+router.get("/owner-quiz/:id", protect, async (req, res) => {
+  try {
+    const owned = await Quiz.findOne({
+      _id: req.params.id,
+      createdBy: req.user._id,
+    });
+    if (!owned) return res.status(403).json({ message: "Not allowed" });
+
+    const quiz = await QandAQuiz.findOne({ quizId: req.params.id });
+    if (!quiz) return res.status(404).json({ message: "Quiz not found" });
+
     res.status(200).json({ quiz });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
@@ -136,14 +159,58 @@ router.get("/analysis/:quizId", protect, async (req, res) => {
   }
 });
 
+// router.post("/save-response", async (req, res) => {
+//   try {
+//     const { quizId, answers } = req.body;
+//     const newResponse = new QandAResponse({ quizId, answers });
+//     await newResponse.save();
+//     res.status(201).json({ message: "Response saved" });
+//   } catch (error) {
+//     console.error("Error saving response:", error);
+//     res.status(500).json({ message: "Error saving response" });
+//   }
+// });
+
+
+// Save a student's response - the SERVER checks the answers and calculates the score
 router.post("/save-response", async (req, res) => {
   try {
     const { quizId, answers } = req.body;
-    const newResponse = new QandAResponse({ quizId, answers });
-    await newResponse.save();
-    res.status(201).json({ message: "Response saved" });
+
+    const quiz = await QandAQuiz.findById(quizId);
+    if (!quiz) return res.status(400).json({ message: "Invalid quizId" });
+
+    const checkedAnswers = quiz.questions.map((q, index) => {
+      const given = Array.isArray(answers)
+        ? answers.find((a) => a.questionIndex === index)
+        : null;
+      const selected =
+        given && Number.isInteger(given.selectedOption)
+          ? given.selectedOption
+          : null;
+
+      return {
+        questionIndex: index,
+        selectedOption: selected,
+        isCorrect: selected !== null && selected === q.correctAnswer,
+      };
+    });
+
+    await new QandAResponse({
+      quizId: quiz._id,
+      answers: checkedAnswers,
+    }).save();
+
+    const score = checkedAnswers.filter((a) => a.isCorrect).length;
+    res.status(201).json({
+      message: "Response saved",
+      score,
+      total: quiz.questions.length,
+    });
   } catch (error) {
     console.error("Error saving response:", error);
     res.status(500).json({ message: "Error saving response" });
   }
 });
+
+export default router;

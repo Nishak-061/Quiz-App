@@ -98,36 +98,63 @@ const QandAQuizInterface = () => {
     }
   };
 
+  // const handleSubmit = async () => {
+  //   let answers = [];
+
+  //   quizData.questions.forEach((question, index) => {
+  //     const selected = selectedOptions[index];
+  //     const correct = question.correctAnswer;
+
+  //     answers.push({
+  //       questionIndex: index,
+  //       selectedOption: selected,
+  //       isCorrect: selected !== undefined && selected === correct,
+  //     });
+  //   });
+
+  //   try {
+  //     await axios.post("https://quiz-app-backend-m5sm.onrender.com/api/qanda/save-response", {
+  //       quizId: quizData._id,
+  //       answers,
+  //     });
+  //   } catch (err) {
+  //     console.error("Failed to save response", err);
+  //   }
+
+  //   localStorage.setItem(`attempted-${quizLink}`, "true")
+
+  //   const score = answers.filter((a) => a.isCorrect).length;
+  //   navigate("/score-qanda", {
+  //     state: { score, total: quizData.questions.length },
+  //     replace: true,
+  //   });
+  // };
+
   const handleSubmit = async () => {
-    let answers = [];
-
-    quizData.questions.forEach((question, index) => {
-      const selected = selectedOptions[index];
-      const correct = question.correctAnswer;
-
-      answers.push({
-        questionIndex: index,
-        selectedOption: selected,
-        isCorrect: selected !== undefined && selected === correct,
-      });
-    });
+    const answers = quizData.questions.map((_, index) => ({
+      questionIndex: index,
+      selectedOption: selectedOptions[index] ?? null,
+    }));
 
     try {
-      await axios.post("https://quiz-app-backend-m5sm.onrender.com/api/qanda/save-response", {
-        quizId: quizData._id,
-        answers,
+      const res = await axios.post(
+        "https://quiz-app-backend-m5sm.onrender.com/api/qanda/save-response",
+        {
+          quizId: quizData._id,
+          answers,
+        }
+      );
+
+      localStorage.setItem(`attempted-${quizLink}`, "true");
+
+      navigate("/score-qanda", {
+        state: { score: res.data.score, total: res.data.total },
+        replace: true,
       });
     } catch (err) {
       console.error("Failed to save response", err);
+      alert("Could not submit your answers. Please check your internet and try again.");
     }
-
-    localStorage.setItem(`attempted-${quizLink}`, "true")
-
-    const score = answers.filter((a) => a.isCorrect).length;
-    navigate("/score-qanda", {
-      state: { score, total: quizData.questions.length },
-      replace: true,
-    });
   };
 
     if (alreadyAttempted) {
