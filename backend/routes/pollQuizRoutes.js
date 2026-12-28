@@ -136,10 +136,31 @@ router.get("/analysis/:quizId", protect, async (req, res) => {
   }
 });
 
+
+router.post("/check-attempt", async (req, res) => {
+  try {
+    const { quizId, participant } = req.body;
+    const name = String(participant || "").trim().toLowerCase();
+    if (!quizId || !name) {
+      return res.status(400).json({ message: "Name or email is required" });
+    }
+    const existing = await PollResponse.findOne({ quizId, participant: name });
+    res.json({ attempted: !!existing });
+  } catch (error) {
+    console.error("Error checking attempt:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+
 //Submit Response for Poll Quiz
 router.post("/submit-response", async (req, res) => {
   try {
-    const { quizId, answers } = req.body;
+    const { quizId, answers, participant } = req.body;
+    const name = String(participant || "").trim().toLowerCase();
+    if (!name) {
+      return res.status(400).json({ message: "Name or email is required" });
+    }
 
     const quiz = await PollQuiz.findById(quizId);
     if (!quiz) {
@@ -147,8 +168,19 @@ router.post("/submit-response", async (req, res) => {
       return res.status(400).json({ message: "Invalid quizId" });
     }
 
+    const already = await PollResponse.findOne({
+      quizId: quiz._id,
+      participant: name,
+    });
+    if (already) {
+      return res
+        .status(409)
+        .json({ message: "This name or email has already responded to this poll." });
+    }
+
     const newResponse = new PollResponse({
       quizId: quiz._id,
+      participant: name,
       answers,
     });
 
