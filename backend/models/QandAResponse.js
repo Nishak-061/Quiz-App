@@ -6,6 +6,7 @@ const responseSchema = new mongoose.Schema({
     ref: "QandAQuiz",
     required: true,
   },
+  participant: { type: String, trim: true, lowercase: true },
   answers: [
     {
       questionIndex: Number,
